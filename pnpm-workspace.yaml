@@ -4,5 +4,7 @@ packages:
 allowBuilds:
   dprint: false
   esbuild: false
+  msgpackr-extract: false
+  unrs-resolver: false
 
 verifyDepsBeforeRun: false
