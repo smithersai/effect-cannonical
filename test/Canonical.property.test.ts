@@ -1,7 +1,7 @@
 import * as Effect from "effect/Effect"
 import * as Result from "effect/Result"
 import * as Schema from "effect/Schema"
-import { FastCheck } from "effect/testing"
+import * as FastCheck from "fast-check"
 import { describe, expect, it } from "vitest"
 import { Canonical } from "../src/index.ts"
 
@@ -42,13 +42,13 @@ const hasLoneSurrogate = (value: string): boolean => {
 const codeUnitCompare = (a: string, b: string): number => a < b ? -1 : a > b ? 1 : 0
 
 describe("Canonical properties", () => {
-  it("canonicalization is idempotent and total over hostile JSON values", () => {
+  it("canonicalization is idempotent and total over hostile JSON values", async () => {
     // c(parse(c(x))) === c(x): a canonical document re-enters the serializer
     // and comes out byte-identical, so digests taken over documents are stable
     // across hosts that re-serialize. Values with no canonical form (lone
     // surrogates from the binary string unit) must fail with a typed
     // SchemaError, never a throw.
-    FastCheck.assert(
+    await FastCheck.assert(
       FastCheck.property(FastCheck.jsonValue({ stringUnit: "binary" }), (value) => {
         const first = attempt(value)
         if (Result.isFailure(first)) {
@@ -65,13 +65,13 @@ describe("Canonical properties", () => {
     )
   })
 
-  it("object keys emerge in UTF-16 code-unit order regardless of insertion order", () => {
+  it("object keys emerge in UTF-16 code-unit order regardless of insertion order", async () => {
     const wellFormedKey = FastCheck.string({ unit: "binary" }).filter((value) => !hasLoneSurrogate(value))
     const entriesArbitrary = FastCheck.uniqueArray(
       FastCheck.tuple(wellFormedKey, FastCheck.integer()),
       { selector: (entry) => entry[0] }
     )
-    FastCheck.assert(
+    await FastCheck.assert(
       FastCheck.property(entriesArbitrary, (generated) => {
         // Object.fromEntries creates own data properties, so hostile keys like
         // "__proto__" stay ordinary members rather than touching the prototype.
@@ -104,12 +104,12 @@ describe("Canonical properties", () => {
     )
   })
 
-  it("serializes every finite double as its shortest ECMAScript form and refuses the rest", () => {
+  it("serializes every finite double as its shortest ECMAScript form and refuses the rest", async () => {
     // RFC 8785 defers number serialization to ECMA-262 `JSON.stringify`, and
     // the parse of that shortest form recovers the exact double — except -0,
     // whose sign the format erases by contract. Non-finite numbers have no
     // canonical form and must fail as typed schema errors.
-    FastCheck.assert(
+    await FastCheck.assert(
       FastCheck.property(FastCheck.double({ noNaN: false }), (value) => {
         const outcome = attempt(value)
         if (!Number.isFinite(value)) {
@@ -147,7 +147,7 @@ describe("Canonical properties", () => {
     )
   })
 
-  it("refuses a lone surrogate anywhere on the direct value path", () => {
+  it("refuses a lone surrogate anywhere on the direct value path", async () => {
     // The example suite pins the toJSON bypass; this generalizes the DIRECT
     // path: any string carrying a lone surrogate — as a value, a key, or
     // nested — has no canonical form and fails with a typed SchemaError.
@@ -158,7 +158,7 @@ describe("Canonical properties", () => {
     )
       .map(([prefix, code, suffix]) => `${prefix}${String.fromCharCode(code)}${suffix}`)
       .filter(hasLoneSurrogate)
-    FastCheck.assert(
+    await FastCheck.assert(
       FastCheck.property(
         loneSurrogateString,
         FastCheck.constantFrom("value", "key", "nested"),
