@@ -8,8 +8,7 @@ import { Canonical } from "../src/index.ts"
 const params = {
   numRuns: Number(process.env.FC_NUM_RUNS ?? 100),
   ...(process.env.FC_SEED === undefined ? {} : { seed: Number(process.env.FC_SEED) }),
-  interruptAfterTimeLimit: 20_000,
-  markInterruptAsFailure: true
+  plugins: [FastCheck.interruptAfterTimeLimit(20_000, { failOnInterrupt: true })]
 } satisfies FastCheck.Parameters<unknown>
 
 const decode = Schema.decodeUnknownEffect(Canonical)
