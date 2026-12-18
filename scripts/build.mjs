@@ -1,12 +1,10 @@
 import { spawnSync } from "node:child_process"
-import { createRequire } from "node:module"
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { build } from "esbuild"
 
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..")
-const tsc = createRequire(import.meta.url).resolve("typescript/bin/tsc")
 
 const filesWithExtension = (directory, extension) =>
   readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -15,7 +13,7 @@ const filesWithExtension = (directory, extension) =>
   })
 
 rmSync(resolve(packageRoot, "dist"), { recursive: true, force: true })
-const declarationResult = spawnSync(process.execPath, [tsc, "-p", "tsconfig.json"], {
+const declarationResult = spawnSync("tsc", ["-p", "tsconfig.json"], {
   cwd: packageRoot,
   stdio: "inherit"
 })
