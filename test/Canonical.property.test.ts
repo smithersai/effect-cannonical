@@ -40,27 +40,72 @@ const hasLoneSurrogate = (value: string): boolean => {
 
 const codeUnitCompare = (a: string, b: string): number => a < b ? -1 : a > b ? 1 : 0
 
+/**
+ * Reference model of RFC 8785 for plain JSON values: scalars exactly as
+ * `JSON.stringify` writes them, members sorted by UTF-16 code unit.
+ */
+const model = (value: unknown): string => {
+  if (Array.isArray(value)) return `[${value.map(model).join(",")}]`
+  if (value === null || typeof value !== "object") return JSON.stringify(value)
+  const members = Object.entries(value)
+    .sort((a, b) => codeUnitCompare(a[0], b[0]))
+    .map(([key, member]) => `${JSON.stringify(key)}:${model(member)}`)
+  return `{${members.join(",")}}`
+}
+
 describe("Canonical properties", () => {
-  it("canonicalization is idempotent and total over hostile JSON values", async () => {
-    // c(parse(c(x))) === c(x): a canonical document re-enters the serializer
-    // and comes out byte-identical, so digests taken over documents are stable
-    // across hosts that re-serialize. Values with no canonical form (lone
-    // surrogates from the binary string unit) must fail with a typed
-    // SchemaError, never a throw.
+  it("serializes every well-formed JSON value as the reference model does, and round trips it", async () => {
+    // Idempotence alone accepts a serializer that loses data consistently, so
+    // the document is first compared with an independent model of the input.
+    // Then c(parse(c(x))) === c(x): digests taken over documents are stable
+    // across hosts that re-serialize. The binary string unit excludes lone
+    // surrogates, so every generated value must succeed.
     await FastCheck.assert(
       FastCheck.property(FastCheck.jsonValue({ stringUnit: "binary" }), (value) => {
-        const first = attempt(value)
-        if (Result.isFailure(first)) {
-          expect(first.failure._tag).toBe("SchemaError")
-          return
-        }
-        const document = first.success
-        // The document is valid JSON text...
-        JSON.parse(document)
-        // ...and canonicalizing its parse yields the same bytes.
+        const document = serialize(value)
+        expect(document).toBe(model(value))
         expect(serialize(parse(document))).toBe(document)
       }),
-      { ...params, examples: [[{ "\ud800": -0 }], [-0], [1e21], [""], [[]], [{}]] }
+      {
+        ...params,
+        examples: [
+          [{ no: false, yes: true, none: null, empty: "", zero: 0 }],
+          [{ number: 0.1 + 0.2, separators: "\u2028\u2029" }],
+          [{ b: [{ d: 1, c: [] }], a: {} }],
+          [-0],
+          [1e21],
+          [""],
+          [[]],
+          [{}]
+        ]
+      }
+    )
+  })
+
+  it("encodes any string to its parsed value or a typed SchemaError, never a throw", async () => {
+    // `Schema.is(Canonical)` and `Canonical.make` accept any string, so encode
+    // can receive text no decode produced. Truncating a real document reaches
+    // the almost-valid inputs that random strings rarely do.
+    const truncated = FastCheck.tuple(FastCheck.jsonValue({ stringUnit: "binary" }), FastCheck.nat())
+      .map(([value, cut]) => {
+        const document = serialize(value)
+        return document.slice(0, cut % (document.length + 1))
+      })
+    await FastCheck.assert(
+      FastCheck.property(FastCheck.oneof(FastCheck.string({ unit: "binary" }), truncated), (text) => {
+        const outcome = Effect.runSync(Effect.result(Schema.encodeUnknownEffect(Canonical)(text)))
+        let expected: unknown
+        try {
+          expected = JSON.parse(text)
+        } catch {
+          expect(Result.isFailure(outcome)).toBe(true)
+          if (Result.isFailure(outcome)) expect(outcome.failure._tag).toBe("SchemaError")
+          return
+        }
+        expect(Result.isSuccess(outcome)).toBe(true)
+        if (Result.isSuccess(outcome)) expect(outcome.success).toEqual(expected)
+      }),
+      { ...params, examples: [["{bad"], [""], ["NaN"], ["{\"a\":1"], ["{\"a\":1}"]] }
     )
   })
 
