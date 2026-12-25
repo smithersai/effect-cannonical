@@ -1,0 +1,134 @@
+{
+  "retrieved": "2026-12-25",
+  "source": "https://registry.npmjs.org/",
+  "packages": {
+    "canonicalize": {
+      "monthly": 32448768,
+      "weekly": 7879439,
+      "dependents": 745
+    },
+    "json-canonicalize": {
+      "monthly": 1707021,
+      "weekly": 402288,
+      "dependents": 166
+    },
+    "@truestamp/canonify": {
+      "monthly": 60426,
+      "weekly": 11071,
+      "dependents": 6
+    },
+    "@smthrs/canonical": {
+      "monthly": 18089,
+      "weekly": 5341,
+      "dependents": 19
+    }
+  },
+  "tags": {
+    "latest": "1.0.0-rc.2",
+    "next": "1.0.0-rc.29"
+  },
+  "releases": [
+    [
+      "1.0.0-rc.2",
+      "2026-10-09"
+    ],
+    [
+      "1.0.0-rc.3",
+      "2026-10-09"
+    ],
+    [
+      "1.0.0-rc.4",
+      "2026-10-10"
+    ],
+    [
+      "1.0.0-rc.5",
+      "2026-10-13"
+    ],
+    [
+      "1.0.0-rc.6",
+      "2026-10-14"
+    ],
+    [
+      "1.0.0-rc.7",
+      "2026-10-14"
+    ],
+    [
+      "1.0.0-rc.8",
+      "2026-10-15"
+    ],
+    [
+      "1.0.0-rc.9",
+      "2026-10-15"
+    ],
+    [
+      "1.0.0-rc.12",
+      "2026-10-16"
+    ],
+    [
+      "1.0.0-rc.13",
+      "2026-10-18"
+    ],
+    [
+      "1.0.0-rc.14",
+      "2026-10-18"
+    ],
+    [
+      "1.0.0-rc.15",
+      "2026-10-18"
+    ],
+    [
+      "1.0.0-rc.16",
+      "2026-10-20"
+    ],
+    [
+      "1.0.0-rc.18",
+      "2026-11-19"
+    ],
+    [
+      "1.0.0-rc.23",
+      "2026-11-27"
+    ],
+    [
+      "1.0.0-rc.24",
+      "2026-12-18"
+    ],
+    [
+      "1.0.0-rc.25",
+      "2026-12-18"
+    ],
+    [
+      "1.0.0-rc.28",
+      "2026-12-18"
+    ],
+    [
+      "1.0.0-rc.29",
+      "2026-12-25"
+    ]
+  ],
+  "published_from": {
+    "url": "git+https://github.com/smithersai/smithers.git",
+    "type": "git",
+    "directory": "packages/smithers/flows/canonical"
+  },
+  "scope_packages_checked": 52,
+  "scope_dependents": [
+    "@smthrs/app-core",
+    "@smthrs/capability",
+    "@smthrs/control",
+    "@smthrs/core",
+    "@smthrs/engine-store",
+    "@smthrs/flow",
+    "@smthrs/flows",
+    "@smthrs/harness",
+    "@smthrs/jj",
+    "@smthrs/keys",
+    "@smthrs/mcp",
+    "@smthrs/model",
+    "@smthrs/notifications",
+    "@smthrs/plan",
+    "@smthrs/platform-cloudflare",
+    "@smthrs/plugin",
+    "@smthrs/run-store",
+    "@smthrs/step-cache"
+  ]
+}
