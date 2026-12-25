@@ -1,6 +1,7 @@
 # Contributing
 
-Use Node.js 22.19 or newer and pnpm 11.21.0.
+Use Node.js 22.19 or newer and the pnpm version pinned by `packageManager` in
+`package.json`.
 
 ```sh
 pnpm install --frozen-lockfile

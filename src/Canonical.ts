@@ -49,7 +49,8 @@ export type Canonical = typeof Canonical.Type
  * with another host's. The refusals live in the serializer itself, so they
  * hold for every string it emits — including one a `toJSON` mints during
  * serialization, which no pre-pass over the input value could ever see.
- * Encoding parses the document back into a plain value.
+ * Encoding parses the document back into a plain value, and fails with a schema
+ * issue when a string branded without decoding is not valid JSON.
  *
  * @category schemas
  * @since 0.1.0
@@ -75,8 +76,6 @@ export const Canonical = Schema.Unknown.pipe(
           )
       })
     ),
-    encode: SchemaGetter.transform(
-      (document) => JSON.parse(document) as unknown
-    )
+    encode: SchemaGetter.parseJson({})
   })
 )
