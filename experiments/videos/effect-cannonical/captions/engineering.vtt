@@ -1,0 +1,65 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:04.500
+This object has awkward keys, a date and an undefined field.
+
+2
+00:00:04.500 --> 00:00:08.333
+Let's follow it until it becomes one exact string.
+
+3
+00:00:08.333 --> 00:00:14.033
+The call enters through Effect, passes the schema, and reaches the serializer.
+
+4
+00:00:14.033 --> 00:00:19.333
+serialize calls itself, then the result is parsed, branded and returned.
+
+5
+00:00:19.333 --> 00:00:25.300
+First, anything with a toJSON method, such as our Date, is replaced by its result.
+
+6
+00:00:25.300 --> 00:00:29.533
+Then keys are sorted, and undefined fields are left out.
+
+7
+00:00:29.533 --> 00:00:35.500
+Our object takes eight calls, one for each value and one more for the date's text.
+
+8
+00:00:35.500 --> 00:00:40.400
+Nine strings are checked along the way: four keys and five values.
+
+9
+00:00:40.400 --> 00:00:45.633
+The two unusual keys show a subtle rule: order depends on 16-bit units.
+
+10
+00:00:45.633 --> 00:00:49.800
+By that rule the smiley sorts before the Hebrew letter.
+
+11
+00:00:49.800 --> 00:00:54.433
+Some values have no exact JSON form, so the serializer throws.
+
+12
+00:00:54.433 --> 00:00:58.067
+The schema layer turns that into a typed error.
+
+13
+00:00:58.067 --> 00:01:03.833
+At 1,000 keys a full decode took about fifteen times as long as JSON.stringify.
+
+14
+00:01:03.833 --> 00:01:08.733
+Part of that cost is parsing the finished string again as a check.
+
+15
+00:01:08.733 --> 00:01:13.833
+The newer npm release removes this step and relies on the serializer.
+
+16
+00:01:13.833 --> 00:01:19.133
+Check, sort, join, parse and brand: equal data comes out as equal bytes.

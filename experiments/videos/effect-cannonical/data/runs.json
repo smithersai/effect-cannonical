@@ -1,0 +1,98 @@
+{
+  "sha": "e2e968ac14e1ce4bd67e1a6ffb7b221f308c86d7",
+  "effect": "4.2.1",
+  "cache_key": [
+    "plain laptop     a048347d9c4d",
+    "plain server     5193123a831b",
+    "canonical laptop 28d4b918d086",
+    "canonical server 28d4b918d086",
+    "document         {\"scale\":1,\"task\":\"resize\",\"width\":640}",
+    "decoded back     { scale: 1, task: 'resize', width: 640 }",
+    "plain broken     {\"task\":\"resize\",\"width\":null}",
+    "canonical broken NaN is not allowed"
+  ],
+  "trace": {
+    "node": "v22.24.0",
+    "output": "{\"at\":\"2026-12-18T20:33:15.000Z\",\"tags\":[\"b\",\"a\"],\"😂\":\"smiley\",\"דּ\":\"dalet\"}",
+    "utf8Bytes": 80,
+    "calls": {
+      "try": 1,
+      "catch": 0,
+      "hasToJson": 3,
+      "assertWellFormed": 9,
+      "serialize": 8,
+      "canonicalize": 1
+    },
+    "unitOrder": [
+      "at",
+      "tags",
+      "😂",
+      "דּ"
+    ],
+    "codePointOrder": [
+      "at",
+      "tags",
+      "דּ",
+      "😂"
+    ],
+    "refusals": {
+      "NaN": "SchemaError: NaN is not allowed",
+      "lone surrogate": "SchemaError: Lone surrogate is not allowed",
+      "cycle": "SchemaError: Circular reference detected",
+      "bigint": "SchemaError: Do not know how to serialize a BigInt",
+      "toJSON mints a lone surrogate": "SchemaError: Lone surrogate is not allowed"
+    }
+  },
+  "bench": {
+    "node": "v22.24.0",
+    "unit": "microseconds, median of 31 samples",
+    "rows": [
+      {
+        "keys": 10,
+        "JSON.stringify": 0.51,
+        "canonicalize()": 3.07,
+        "Canonical decode": 4.54
+      },
+      {
+        "keys": 100,
+        "JSON.stringify": 4.57,
+        "canonicalize()": 36.71,
+        "Canonical decode": 43.03
+      },
+      {
+        "keys": 1000,
+        "JSON.stringify": 53.04,
+        "canonicalize()": 573.86,
+        "Canonical decode": 775.36
+      },
+      {
+        "keys": 10000,
+        "JSON.stringify": 1928.42,
+        "canonicalize()": 7238.01,
+        "Canonical decode": 10206.49
+      }
+    ]
+  },
+  "fixtures": {
+    "arrays": true,
+    "french": true,
+    "structures": true,
+    "unicode": true,
+    "values": true,
+    "weird": true
+  },
+  "tests": {
+    "passed": 101,
+    "summary": "101 passed (101)"
+  },
+  "install_probes": {
+    "source_archive": {
+      "exit": 1,
+      "error": "ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING"
+    },
+    "built_and_packed": {
+      "exit": 0,
+      "error": null
+    }
+  }
+}

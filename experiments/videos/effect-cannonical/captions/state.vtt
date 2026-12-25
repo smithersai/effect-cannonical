@@ -1,0 +1,56 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:06.500
+Who uses the canonical JSON package from
+Smithers? Here is the record on 25 December 2026.
+
+2
+00:00:06.500 --> 00:00:11.867
+It turns equal data into one exact string, so equal data gets one digest.
+
+3
+00:00:11.867 --> 00:00:18.833
+This repository was split out of the Smithers
+monorepo in August, and its version is still 0.1.0.
+
+4
+00:00:18.833 --> 00:00:25.867
+The npm package with the same name ships from the
+monorepo: 19 release candidates since 9 October.
+
+5
+00:00:25.867 --> 00:00:31.767
+npm reports about 18,000 downloads in the
+last month, for the monorepo's package.
+
+6
+00:00:31.767 --> 00:00:34.600
+That is activity, not a head count.
+
+7
+00:00:34.600 --> 00:00:39.900
+We found 18 packages that depend on it, and all 18 are its own siblings.
+
+8
+00:00:39.900 --> 00:00:44.733
+In keys and step-cache, two spellings of one value have to match.
+
+9
+00:00:44.733 --> 00:00:51.300
+The general-purpose alternative, canonicalize,
+had 32 million downloads and 745 dependents.
+
+10
+00:00:51.300 --> 00:00:57.533
+This package's difference is that validation
+and typing come through an Effect Schema.
+
+11
+00:00:57.533 --> 00:01:03.833
+Some figures are unavailable, so this video
+shows no user count and no download growth.
+
+12
+00:01:03.833 --> 00:01:09.467
+So adoption is real but internal, and the npm line is the one moving forward.
