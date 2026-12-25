@@ -1,0 +1,30 @@
+{
+  "name": "effect-cannonical-examples",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Runnable examples for @smthrs/canonical",
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "compare": "tsx src/compare.ts",
+    "ingest": "tsx src/ingest.ts data/gateway-eu.jsonl data/gateway-us.jsonl",
+    "replay": "tsx src/ingest.ts data/gateway-eu.jsonl data/gateway-us.jsonl data/redelivery.jsonl",
+    "typecheck": "tsc --noEmit",
+    "smoke": "node --import tsx --test test/smoke.test.ts",
+    "test": "node --import tsx --test \"test/*.test.ts\"",
+    "check": "pnpm run typecheck && pnpm run test"
+  },
+  "dependencies": {
+    "@smthrs/canonical": "https://codeload.github.com/smithersai/effect-cannonical/tar.gz/e2e968ac14e1ce4bd67e1a6ffb7b221f308c86d7",
+    "effect": "4.2.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3"
+  }
+}

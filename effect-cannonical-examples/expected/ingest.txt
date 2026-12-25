@@ -1,0 +1,16 @@
+gateway-eu:1  evt_1001  accepted     key f0b66c70159b
+gateway-eu:2  evt_1002  accepted     key 30b4177f0deb
+gateway-eu:3  evt_1003  accepted     key 0a48576b2b06
+gateway-eu:4  evt_1004  accepted     key 4f6fec866695
+gateway-eu:5  evt_1005  quarantined  Lone surrogate is not allowed at ["note"]
+gateway-us:1  evt_1001  duplicate    of gateway-eu:1
+gateway-us:2  evt_1002  duplicate    of gateway-eu:2
+gateway-us:3  evt_1003  duplicate    of gateway-eu:3
+gateway-us:4  evt_1004  conflict     with gateway-eu:4: ["parcel"]["weightKg"] 3.2 -> 8.2
+gateway-us:5  evt_1005  quarantined  Lone surrogate is not allowed at ["note"]
+
+10 deliveries: 4 accepted, 3 duplicate, 1 conflict, 2 quarantined
+
+Not ingested: evt_1005
+Ask the sender to correct the quarantined field and send the event again with the same id,
+then rerun with the corrected file added. For the sample data: pnpm run replay
