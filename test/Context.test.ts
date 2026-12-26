@@ -50,3 +50,12 @@ describe("serialization context", () => {
     )
   })
 })
+
+describe("shared references", () => {
+  it("serializes a shared object in both sibling branches", () => {
+    const shared = { value: 1 }
+    expect(decode({ left: [shared], right: [shared] })).toBe(
+      "{\"left\":[{\"value\":1}],\"right\":[{\"value\":1}]}"
+    )
+  })
+})
