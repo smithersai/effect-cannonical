@@ -10,7 +10,7 @@
  * @since 0.1.0
  */
 
-const hasToJson = (value: object): value is { toJSON: () => unknown } =>
+const hasToJson = (value: object): value is { toJSON: (key: string) => unknown } =>
   "toJSON" in value && typeof (value as { toJSON: unknown }).toJSON === "function"
 
 /**
@@ -41,7 +41,7 @@ const assertWellFormed = (value: string): string => {
   return value
 }
 
-const serialize = (value: unknown, ancestors: WeakSet<object>): string | undefined => {
+const serialize = (value: unknown, ancestors: WeakSet<object>, key = ""): string | undefined => {
   if (typeof value === "number" && Number.isNaN(value)) {
     throw new TypeError("NaN is not allowed")
   }
@@ -60,21 +60,34 @@ const serialize = (value: unknown, ancestors: WeakSet<object>): string | undefin
   ancestors.add(value)
   try {
     if (hasToJson(value)) {
-      return serialize(value.toJSON(), ancestors)
+      return serialize(value.toJSON(key), ancestors, key)
     }
     if (Array.isArray(value)) {
-      const items = value.map((item) =>
-        item === undefined || typeof item === "symbol" ? "null" : serialize(item, ancestors)
-      )
+      const items: Array<string> = []
+      const length = value.length
+      for (let index = 0; index < length; index++) {
+        if (!Object.hasOwn(value, index)) {
+          throw new TypeError("Sparse array is not valid JSON")
+        }
+        const item: unknown = value[index]
+        // Function elements are omitted. Missing hook results still consume a slot.
+        if (typeof item !== "function") {
+          items.push(serialize(item, ancestors, String(index)) ?? "null")
+        }
+      }
       return `[${items.join(",")}]`
     }
     const record = value as Record<string, unknown>
     const members = Object.keys(record).sort().flatMap((key) => {
       const member = record[key]
-      if (member === undefined || typeof member === "symbol") {
+      if (typeof member === "function") {
+        throw new TypeError("A function is not a JSON member")
+      }
+      const encoded = serialize(member, ancestors, key)
+      if (encoded === undefined) {
         return []
       }
-      return [`${JSON.stringify(assertWellFormed(key))}:${serialize(member, ancestors)}`]
+      return [`${JSON.stringify(assertWellFormed(key))}:${encoded}`]
     })
     return `{${members.join(",")}}`
   } finally {

@@ -56,7 +56,7 @@
     "circular": "node scripts/circular.mjs",
     "test": "vitest",
     "coverage": "vitest --coverage",
-    "verify": "pnpm run lint && pnpm run check && pnpm exec vitest --run && pnpm run build"
+    "verify": "pnpm run lint && pnpm run check && pnpm run circular && pnpm exec vitest --run && pnpm run build && node --test scripts/consumer.mjs"
   },
   "dependencies": {
     "effect": "4.2.1"

@@ -4,10 +4,10 @@
 
 Two objects with the same entries in different key order — `{ a: 1, b: 2 }` and `{ b: 2, a: 1 }` — serialize to the same string, so their digests and keys match.
 
-This package wraps [`canonicalize`](https://www.npmjs.com/package/canonicalize) in Effect, following the [RFC 8785 JSON Canonicalization Scheme](https://www.rfc-editor.org/rfc/rfc8785.html).
+This package implements canonical JSON serialization in Effect, following the [RFC 8785 JSON Canonicalization Scheme](https://www.rfc-editor.org/rfc/rfc8785.html).
 
 It is developed and released independently from Smithers Flows. Install it
-directly with `pnpm add @smthrs/canonical effect@4.0.0-rc.108`.
+directly with `pnpm add @smthrs/canonical effect@4.2.1`.
 
 ```typescript
 import { Canonical } from "@smthrs/canonical"
@@ -17,6 +17,11 @@ const document = Schema.decodeUnknownSync(Canonical)({ b: 2, a: 1 })
 // '{"a":1,"b":2}'
 ```
 
+The schema rejects sparse arrays. An explicit `undefined` in an array serializes as `null`.
+A `toJSON` method receives the property name, array index as a string, or an empty string at the root.
+When it returns `undefined`, the containing object omits the property and an array retains a `null` slot.
+Direct function values are omitted from arrays and rejected in objects.
+
 ## Development
 
 ```sh
@@ -24,7 +29,7 @@ pnpm install --frozen-lockfile
 pnpm run verify
 ```
 
-`verify` runs formatting and lint checks, TypeScript checks, the Vitest suite,
-and the ESM/CJS build. Built ESM, CommonJS, and declaration files are committed
-so a SHA-pinned GitHub tarball is directly installable without lifecycle
-scripts. npm publishing is intentionally not part of this repository's CI.
+`verify` runs formatting, lint, type and import-cycle checks, the Vitest suite,
+the ESM and CommonJS builds and consumer tests against both builds.
+Run `pnpm run build` before packing a source checkout. Generated files are excluded
+from version control. The CI workflow does not publish to npm.
