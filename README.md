@@ -21,6 +21,8 @@ The schema rejects sparse arrays. An explicit `undefined` in an array serializes
 A `toJSON` method receives the property name, array index as a string, or an empty string at the root.
 When it returns `undefined`, the containing object omits the property and an array retains a `null` slot.
 Direct function values are omitted from arrays and rejected in objects.
+The schema sorts and validates hook results, including those from a root function or a bigint with a custom hook.
+Encoding malformed document text reports a schema error.
 
 ## Development
 

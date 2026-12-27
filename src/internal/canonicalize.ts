@@ -10,8 +10,7 @@
  * @since 0.1.0
  */
 
-const hasToJson = (value: object): value is { toJSON: (key: string) => unknown } =>
-  "toJSON" in value && typeof (value as { toJSON: unknown }).toJSON === "function"
+const toJsonHook = (value: object | bigint): unknown => (value as { readonly toJSON?: unknown }).toJSON
 
 /**
  * Refuses a string containing a lone surrogate.
@@ -51,7 +50,16 @@ const serialize = (value: unknown, ancestors: WeakSet<object>, key = ""): string
   if (typeof value === "string") {
     return JSON.stringify(assertWellFormed(value))
   }
-  if (value === null || typeof value !== "object") {
+  if (typeof value === "bigint") {
+    const hook = toJsonHook(value)
+    const result: unknown = typeof hook === "function" ? Reflect.apply(hook, value, [key]) : value
+    // As in `JSON.stringify`, a hook must not return another bigint.
+    if (typeof result === "bigint") {
+      throw new TypeError("Do not know how to serialize a BigInt")
+    }
+    return serialize(result, ancestors, key)
+  }
+  if (value === null || (typeof value !== "object" && typeof value !== "function")) {
     return JSON.stringify(value)
   }
   if (ancestors.has(value)) {
@@ -59,8 +67,12 @@ const serialize = (value: unknown, ancestors: WeakSet<object>, key = ""): string
   }
   ancestors.add(value)
   try {
-    if (hasToJson(value)) {
-      return serialize(value.toJSON(key), ancestors, key)
+    const hook = toJsonHook(value)
+    if (typeof hook === "function") {
+      return serialize(Reflect.apply(hook, value, [key]), ancestors, key)
+    }
+    if (typeof value === "function") {
+      return undefined
     }
     if (Array.isArray(value)) {
       const items: Array<string> = []
@@ -99,7 +111,7 @@ const serialize = (value: unknown, ancestors: WeakSet<object>, key = ""): string
  * Serializes a JSON value into its RFC 8785 canonical form.
  *
  * Returns `undefined` when the top-level value has no JSON representation
- * (`undefined`, a symbol, or a function), mirroring `JSON.stringify`.
+ * (`undefined`, a symbol, or a function without `toJSON`), mirroring `JSON.stringify`.
  * Throws on non-finite numbers, circular references, and strings or property
  * names carrying a lone surrogate, none of which RFC 8785 can represent.
  *

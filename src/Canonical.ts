@@ -27,6 +27,9 @@ const CanonicalString = Schema.String.pipe(
   Schema.brand("@smthrs/canonical/Canonical")
 )
 
+/** @private */
+const messageOf = (cause: unknown): string => cause instanceof Error ? cause.message : String(cause)
+
 /**
  * An RFC 8785 canonical JSON document.
  *
@@ -49,7 +52,8 @@ export type Canonical = typeof Canonical.Type
  * with another host's. The refusals live in the serializer itself, so they
  * hold for every string it emits — including one a `toJSON` mints during
  * serialization, which no pre-pass over the input value could ever see.
- * Encoding parses the document back into a plain value.
+ * Encoding parses the document back into a plain value, and fails with a
+ * schema issue when the text is not valid JSON.
  *
  * @category schemas
  * @since 0.1.0
@@ -69,14 +73,17 @@ export const Canonical = Schema.Unknown.pipe(
         },
         catch: (cause) =>
           new SchemaIssue.InvalidValue(
-            { message: cause instanceof Error ? cause.message : String(cause) },
+            { message: messageOf(cause) },
             value,
             parseOptions
           )
       })
     ),
-    encode: SchemaGetter.transform(
-      (document) => JSON.parse(document) as unknown
+    encode: SchemaGetter.transformEffect((document, parseOptions) =>
+      Effect.try({
+        try: () => JSON.parse(document) as unknown,
+        catch: (cause) => new SchemaIssue.InvalidValue({ message: messageOf(cause) }, document, parseOptions)
+      })
     )
   })
 )
