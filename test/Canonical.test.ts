@@ -123,6 +123,18 @@ describe("toJSON", () => {
     })).toContain("broken")
   })
 
+  it("reports an enumerable getter failure through the schema error channel", () => {
+    const input = Object.defineProperty({}, "value", {
+      enumerable: true,
+      get: () => {
+        throw new Error("getter failed")
+      }
+    })
+    const error = failure(input)
+    expect(error._tag).toBe("SchemaError")
+    expect(error.message).toContain("getter failed")
+  })
+
   it("rejects toJSON returning its object", () => {
     const input: { toJSON?: () => unknown } = {}
     input.toJSON = () => input
