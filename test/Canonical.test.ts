@@ -123,6 +123,23 @@ describe("toJSON", () => {
     })).toContain("broken")
   })
 
+  it("keeps unprintable thrown values in the schema error channel", () => {
+    const unreadable = Object.defineProperty(new Error(), "message", {
+      get: () => {
+        throw new Error("message unavailable")
+      }
+    })
+    for (const cause of [Object.create(null), unreadable]) {
+      const error = failure({
+        toJSON: () => {
+          throw cause
+        }
+      })
+      expect(error._tag).toBe("SchemaError")
+      expect(error.message).toContain("Unable to describe the JSON conversion error")
+    }
+  })
+
   it("reports an enumerable getter failure through the schema error channel", () => {
     const input = Object.defineProperty({}, "value", {
       enumerable: true,

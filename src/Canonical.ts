@@ -28,7 +28,14 @@ const CanonicalString = Schema.String.pipe(
 )
 
 /** @private */
-const messageOf = (cause: unknown): string => cause instanceof Error ? cause.message : String(cause)
+const messageOf = (cause: unknown): string => {
+  // Both a thrown value's message getter and its string conversion can throw.
+  try {
+    return String(cause instanceof Error ? cause.message : cause)
+  } catch {
+    return "Unable to describe the JSON conversion error"
+  }
+}
 
 /**
  * An RFC 8785 canonical JSON document.
