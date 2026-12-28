@@ -1,0 +1,51 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.700
+Two machines describe the same job, but write its fields in a different order.
+
+2
+00:00:05.700 --> 00:00:10.133
+Hash the plain JSON and you get two cache keys for one job.
+
+3
+00:00:10.133 --> 00:00:15.700
+Start with a checkout at a fixed commit and install its locked dependencies.
+
+4
+00:00:15.700 --> 00:00:21.800
+The example is a small script that imports
+Canonical and defines the same job twice.
+
+5
+00:00:21.800 --> 00:00:27.300
+Decoding through Canonical returns one standard document, and we hash that.
+
+6
+00:00:27.300 --> 00:00:32.267
+Run it. The plain keys differ, and the canonical keys are the same.
+
+7
+00:00:32.267 --> 00:00:35.967
+Equal canonical keys are the result to look for.
+
+8
+00:00:35.967 --> 00:00:41.067
+Now break the input. Plain JSON turns a failed calculation into null.
+
+9
+00:00:41.067 --> 00:00:46.300
+Canonical refuses it, so a bad value never becomes a valid-looking key.
+
+10
+00:00:46.300 --> 00:00:51.867
+To use it elsewhere, build and pack it first. That route worked in our test.
+
+11
+00:00:51.867 --> 00:00:57.633
+Installing the raw source archive failed on Node, despite what the README says.
+
+12
+00:00:57.633 --> 00:01:04.067
+Three checks back this up: equal keys, matching
+public vectors, and a passing test suite.
