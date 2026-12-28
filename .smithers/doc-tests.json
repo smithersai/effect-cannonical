@@ -1,0 +1,12 @@
+{
+  "README.md": [
+    "test/Canonical.test.ts",
+    "test/Context.test.ts",
+    "test/DocumentText.test.ts",
+    "test/Hooks.test.ts",
+    "test/ReplacementValues.test.ts",
+    "test/SchemaComposition.test.ts",
+    "test/Traversal.test.ts",
+    "test/circular.test.ts"
+  ]
+}

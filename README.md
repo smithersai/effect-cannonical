@@ -53,3 +53,15 @@ pnpm run verify
 the ESM and CommonJS builds and consumer tests against both builds.
 Run `pnpm run build` before packing a source checkout. Generated files are excluded
 from version control. The CI workflow does not publish to npm.
+
+## Tested behavior
+
+The [document text tests](test/DocumentText.test.ts) check that a string containing JSON stays a quoted string when decoded as text. The [hook tests](test/Hooks.test.ts) check that a hook is read once, runs with the original receiver and produces sorted members.
+
+Run the linked tests from the repository root after installing dependencies.
+
+```sh
+./node_modules/.bin/vitest run --maxWorkers=1 test/Canonical.test.ts test/Context.test.ts test/DocumentText.test.ts test/Hooks.test.ts test/ReplacementValues.test.ts test/SchemaComposition.test.ts test/Traversal.test.ts test/circular.test.ts
+```
+
+If you change a linked test, update this page in the same change. [How Smithers checks the links](https://github.com/smithersai/action/blob/2c1ef951d3fdb397325333f7c3a26429e5a315af/docs/impact.md)
