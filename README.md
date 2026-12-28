@@ -56,6 +56,8 @@ from version control. The CI workflow does not publish to npm.
 
 ## Tested behavior
 
+The circular dependency check exits with status 1 and reports `No TypeScript modules` when the source tree is empty. An empty tree cannot establish that a package is free of cycles.
+
 The [document text tests](test/DocumentText.test.ts) check that a string containing JSON stays a quoted string when decoded as text. The [hook tests](test/Hooks.test.ts) check that a hook is read once, runs with the original receiver and produces sorted members.
 
 Run the linked tests from the repository root after installing dependencies.
