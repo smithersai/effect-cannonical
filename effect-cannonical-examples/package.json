@@ -14,8 +14,8 @@
     "ingest": "tsx src/ingest.ts data/gateway-eu.jsonl data/gateway-us.jsonl",
     "replay": "tsx src/ingest.ts data/gateway-eu.jsonl data/gateway-us.jsonl data/redelivery.jsonl",
     "typecheck": "tsc --noEmit",
-    "smoke": "node --import tsx --test test/smoke.test.ts",
-    "test": "node --import tsx --test \"test/*.test.ts\"",
+    "smoke": "node --import tsx --test test/smoke.case.ts",
+    "test": "node --import tsx --test \"test/*.case.ts\"",
     "check": "pnpm run typecheck && pnpm run test"
   },
   "dependencies": {
