@@ -1,0 +1,7 @@
+Do the EU and US copies get the same key?
+
+                                             raw text  JSON.stringify  Canonical  schema + Canonical
+same event: 1.250E1 for 12.5, \u00e9 for é   no        yes             yes        yes
+same event: members in another order         no        no              yes        yes
+same event: +01:00 offset for Z              no        no              no         yes
+changed event: 8.2 kg, not 3.2 kg            no        no              no         no
