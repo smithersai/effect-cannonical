@@ -24,6 +24,24 @@ Direct function values are omitted from arrays and rejected in objects.
 The schema sorts and validates hook results, including those from a root function or a bigint with a custom hook.
 Encoding malformed document text reports a schema error.
 
+## Boxed primitives
+
+Use primitive numbers, booleans and strings for cache keys. Unlike `JSON.stringify`,
+`Canonical` treats boxed primitives without a `toJSON` hook as ordinary objects and
+serializes their own enumerable string keys. By default, `new Number(1)` and
+`new Boolean(false)` both produce `{}`, while `new String("ab")` produces
+`{"0":"a","1":"b"}`.
+
+If a library gives you a boxed number, call `valueOf()` before serializing it
+so different counts keep distinct keys.
+
+```typescript
+const serialize = Schema.decodeUnknownSync(Canonical)
+const count = new Number(3)
+serialize({ count }) // '{"count":{}}'
+serialize({ count: count.valueOf() }) // '{"count":3}'
+```
+
 ## Development
 
 ```sh

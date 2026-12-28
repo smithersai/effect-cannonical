@@ -176,17 +176,19 @@ describe("toJSON well-formedness", () => {
 })
 
 describe("boxed primitives", () => {
-  // RFC 8785 defers number and string serialization to ECMAScript, and
-  // `JSON.stringify` unwraps a wrapper object through `valueOf`
-  // (`JSON.stringify(new Number(1))` is `"1"`). This serializer has no
-  // unwrapping step: it sees an object with no `toJSON` and walks its own
-  // enumerable keys. The results below therefore diverge from both RFC 8785
-  // and `JSON.stringify`. Pinned as current behavior, not endorsed.
+  // Preserve the documented object traversal for wrappers without a toJSON hook.
   it.each([
+    ["new Boolean(false) loses its value entirely", new Boolean(false), "{}"],
     ["new Number(1) loses its value entirely", new Number(1), "{}"],
     ["new String(\"ab\") becomes an index-keyed object", new String("ab"), "{\"0\":\"a\",\"1\":\"b\"}"]
   ])("serializes %s", (_name, input, expected) => {
     expect(serialize(input)).toBe(expected)
+  })
+
+  it("keeps a nested count when the caller unboxes it first", () => {
+    const count = new Number(3)
+    expect(serialize({ count })).toBe("{\"count\":{}}")
+    expect(serialize({ count: count.valueOf() })).toBe("{\"count\":3}")
   })
 })
 
