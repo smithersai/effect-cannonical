@@ -23,6 +23,10 @@ const { metafile } = await build({
   ignoreAnnotations: true
 })
 
+if (Object.keys(metafile.inputs).length === 0) {
+  throw new Error("No TypeScript modules found under src")
+}
+
 const importsOf = (file) =>
   [...new Set(metafile.inputs[file].imports.filter((edge) => !edge.external).map((edge) => edge.path))].sort()
 

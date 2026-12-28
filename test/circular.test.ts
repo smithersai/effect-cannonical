@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process"
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -18,12 +18,16 @@ const manifest = {
 /** Runs the check in a throwaway package holding the given `src` modules. */
 const check = (modules: Record<string, string>) => {
   const root = mkdtempSync(join(tmpdir(), "canonical-circular-"))
-  mkdirSync(join(root, "src"))
-  writeFileSync(join(root, "package.json"), JSON.stringify(manifest))
-  writeFileSync(join(root, "tsconfig.json"), JSON.stringify({ compilerOptions: { verbatimModuleSyntax: true } }))
-  for (const [name, source] of Object.entries(modules)) writeFileSync(join(root, "src", name), source)
-  const { status, stderr } = spawnSync(process.execPath, [script], { cwd: root, encoding: "utf8" })
-  return { status, stderr }
+  try {
+    mkdirSync(join(root, "src"))
+    writeFileSync(join(root, "package.json"), JSON.stringify(manifest))
+    writeFileSync(join(root, "tsconfig.json"), JSON.stringify({ compilerOptions: { verbatimModuleSyntax: true } }))
+    for (const [name, source] of Object.entries(modules)) writeFileSync(join(root, "src", name), source)
+    const { status, stderr } = spawnSync(process.execPath, [script], { cwd: root, encoding: "utf8" })
+    return { status, stderr }
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
 }
 
 describe("circular dependency check", () => {
@@ -56,6 +60,12 @@ describe("circular dependency check", () => {
       status: 1,
       stderr: "Circular dependencies found\n[ [ 'a.ts', 'b.ts' ] ]\n"
     })
+  })
+
+  it("rejects an empty source tree instead of reporting an acyclic package", () => {
+    const { status, stderr } = check({})
+    expect(status).toBe(1)
+    expect(stderr).toContain("No TypeScript modules")
   })
 
   it("fails on an import that resolves nowhere instead of skipping it", () => {
